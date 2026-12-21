@@ -34,7 +34,8 @@ metadata:
 3. Запускай строго последовательно: bridge хранит один pending payload; следующую карточку ставь только после `state: completed` или `state: error` предыдущей.
 4. Для каждой задачи проверь `seo-text-task-status.json`: сохрани `itemID`, статус и строку вида `N/M pages parsed`.
 5. После всей очереди прочитай `seo-text-analyses.json`; по itemID подтверди существование карточки, main query, список документов и фактическое число успешно разобранных страниц.
-6. Сформируй сводку: URL, main key, дополнительные ключи, 10 конкурентов, itemID, parsed coverage, статус, предупреждения/ошибки. Все карточки остаются сохранёнными в приложении.
+6. Если нужны только производные AI-артефакты для уже созданных карточек, не запускай full pipeline: сначала поставь UUID-only batch `Google NLP / Semantic Triples`, дождись per-ID success, затем UUID-only batch `Ai мнение`. Оба действия используют только сохранённые documents и не выполняют URL fetch/rebuild.
+7. Сформируй сводку: URL, main key, дополнительные ключи, 10 конкурентов, itemID, parsed coverage, статусы NLP и Ai мнение, предупреждения/ошибки. Все карточки остаются сохранёнными в приложении.
 
 ## Full Pipeline
 
@@ -46,6 +47,7 @@ metadata:
 - Не заявляй «top-10 обработан» по одному только списку URL: сообщай реальное `N/M pages parsed`.
 - Не интерпретируй parser failure как отсутствие конкурента или отрицательный SEO-сигнал.
 - Если MCP-схема не передаёт `runEverything`, используй payload file bridge напрямую и проверь поле в записанном JSON.
+- Не запускай Ai мнение до завершения Google NLP/Triples, если мнение должно учитывать entities и triples.
 
 ## Verification
 
@@ -53,3 +55,4 @@ metadata:
 - В каждой карточке сохранены её mainQuery, ownURL и не более 10 релевантных competitorURLs.
 - Каждая очередь дождалась terminal status до отправки следующей.
 - Итог указывает parsed coverage для каждой карточки и не скрывает недоступные страницы.
+- Для UUID-only обновления подтверждены per-ID Google NLP/Triples и Ai мнение; rebuild не запускался.
